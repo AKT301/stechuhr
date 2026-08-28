@@ -1,0 +1,1262 @@
+<!DOCTYPE html><html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2b30">
+<title data-id="th-modified">Stechuhr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d2b30;
+  --ink-2:#1b444a;
+  --water:#0f6f75;
+  --water-lite:#e2f0ef;
+  --paper:#f6f3ec;
+  --card:#ffffff;
+  --line:#d9d3c6;
+  --muted:#6f7f80;
+  --amber:#c4771f;
+  --amber-lite:#fbf0dd;
+  --red:#9c3b2e;
+  --rad:14px;
+  --display:"Barlow Condensed",Impact,sans-serif;
+  --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.45;
+  padding-bottom:calc(env(safe-area-inset-bottom) + 70px);
+}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+
+/* ---------- Kopf ---------- */
+header{
+  background:var(--ink);
+  color:#f2efe7;
+  padding:calc(env(safe-area-inset-top) + 16px) 18px 14px;
+}
+.brand{
+  font-family:var(--display);
+  font-size:34px;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  line-height:1;
+  margin:0;
+}
+.brand span{color:#5fc0bd}
+.today{
+  font-size:13px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:#8fa9a9;
+  margin-top:6px;
+}
+
+/* ---------- Tabs ---------- */
+nav{
+  display:flex;
+  background:var(--ink-2);
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+nav button{
+  flex:1;
+  background:none;
+  border:none;
+  padding:13px 4px;
+  color:#93b0b0;
+  font-weight:600;
+  font-size:14px;
+  letter-spacing:.04em;
+  border-bottom:3px solid transparent;
+  cursor:pointer;
+}
+nav button.on{color:#fff;border-bottom-color:#5fc0bd}
+
+main{padding:18px 14px 90px;max-width:640px;margin:0 auto}
+.view{display:none}
+.view.on{display:block}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  padding:16px;
+  margin-bottom:14px;
+}
+.card.flat{padding:0;overflow:hidden}
+
+h2{
+  font-family:var(--display);
+  font-size:22px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  margin:0 0 12px;
+  font-weight:600;
+}
+.eyebrow{
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:600;
+  margin-bottom:8px;
+}
+
+/* ---------- Uhr ---------- */
+.clock{
+  text-align:center;
+  padding:22px 16px 18px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  margin-bottom:14px;
+}
+.clock.running{background:var(--amber-lite);border-color:#e5c68d}
+.clock .big{
+  font-family:var(--display);
+  font-size:76px;
+  font-weight:600;
+  line-height:.9;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.02em;
+}
+.clock .sub{font-size:13px;color:var(--muted);margin-top:10px}
+.clock .rounded{
+  display:inline-block;
+  margin-top:12px;
+  background:var(--ink);
+  color:#fff;
+  border-radius:999px;
+  padding:5px 14px;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.03em;
+}
+.clock.running .rounded{background:var(--amber)}
+
+/* ---------- Chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{
+  border:1.5px solid var(--line);
+  background:#fff;
+  border-radius:999px;
+  padding:9px 15px;
+  font-size:15px;
+  font-weight:500;
+  cursor:pointer;
+}
+.chip.on{background:var(--water);border-color:var(--water);color:#fff}
+.chip.teich.on{background:var(--ink-2);border-color:var(--ink-2)}
+
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 5px}
+input[type=text],input[type=time],input[type=date],select,textarea{
+  width:100%;
+  padding:11px 12px;
+  border:1.5px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--water);outline-offset:1px;border-color:var(--water)}
+.field{margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.btn{
+  display:block;width:100%;
+  padding:16px;
+  border:none;border-radius:12px;
+  background:var(--water);color:#fff;
+  font-size:17px;font-weight:600;letter-spacing:.02em;
+  cursor:pointer;
+}
+.btn:active{transform:translateY(1px)}
+.btn.stop{background:var(--amber)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{padding:11px;font-size:15px}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid #e0c3bd}
+
+.btn.pause{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.pause.on{background:var(--amber);color:#fff;border-color:var(--amber)}
+.pauseinfo{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
+.pauseinfo strong{color:var(--amber)}
+
+.dogrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dogbtn{
+  padding:14px 8px;
+  border:1.5px dashed var(--line);
+  background:#fff;
+  border-radius:12px;
+  font-weight:600;
+  font-size:15px;
+  cursor:pointer;
+  line-height:1.25;
+}
+.dogbtn small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:3px}
+.dogbtn.done{background:var(--water-lite);border-style:solid;border-color:var(--water)}
+
+/* ---------- Listen ---------- */
+.entry{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:13px 14px;
+  border-bottom:1px solid var(--line);
+}
+.entry:last-child{border-bottom:none}
+.entry .bar{width:4px;align-self:stretch;border-radius:2px;background:var(--water);flex:none}
+.entry .bar.teich{background:var(--ink-2)}
+.entry .bar.hund{background:var(--amber)}
+.entry .mid{flex:1;min-width:0}
+.entry .t{font-weight:600;font-variant-numeric:tabular-nums}
+.entry .d{font-size:13px;color:var(--muted);word-break:break-word}
+.entry .h{
+  font-family:var(--display);
+  font-size:24px;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  flex:none;
+}
+.entry .acts{display:flex;gap:6px;flex:none;align-items:center}
+.iconbtn{
+  border:1px solid var(--line);background:#fff;
+  border-radius:8px;width:34px;height:34px;
+  font-size:15px;cursor:pointer;line-height:1;
+}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:14px}
+
+/* ---------- Summen ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;margin-bottom:14px}
+.stat{background:#fff;padding:14px 8px;text-align:center}
+.stat .v{font-family:var(--display);font-size:30px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.week{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.week:last-child{border-bottom:none}
+.week.now{background:#f3f8f7}
+.week .kw{display:flex;flex-direction:column;gap:2px}
+.week .kw small{font-size:11px;color:var(--muted);font-weight:400}
+.plus{color:var(--water);font-weight:600}
+.minus{color:var(--red);font-weight:600}
+
+/* Soll-Fortschritt */
+.soll{background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-bottom:14px}
+.soll + .soll{margin-top:-4px}
+.soll .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.soll .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.soll .big{font-family:var(--display);font-size:26px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.soll .bar{height:9px;border-radius:99px;background:#e6e6e2;overflow:hidden}
+.soll .bar i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .3s}
+.soll .bar i.done{background:var(--water)}
+.soll .sub{margin-top:8px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.daygroup{padding:9px 14px;background:var(--water-lite);font-weight:600;font-size:13px;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+
+.hint{font-size:13px;color:var(--muted);margin:-4px 0 14px}
+.spacer{height:6px}
+
+/* ---------- Stundenzettel (Druck) ---------- */
+#sheet{display:none}
+@media print{
+  body{background:#fff;padding:0}
+  header,nav,main{display:none !important}
+  #sheet{display:block !important;padding:0;font-family:var(--body);color:#000}
+  @page{size:A4 portrait;margin:10mm 10mm}
+}
+#sheet h1{font-family:var(--display);font-size:20pt;letter-spacing:.12em;text-transform:uppercase;margin:0 0 2mm;font-weight:700}
+#sheet .meta{display:flex;justify-content:space-between;font-size:9pt;border-bottom:1.4pt solid #000;padding-bottom:1.5mm;margin-bottom:3mm}
+#sheet table{width:100%;border-collapse:collapse;font-size:8.4pt;table-layout:fixed}
+#sheet th,#sheet td{border:.5pt solid #000;padding:1.1mm 1.2mm;vertical-align:top;line-height:1.25;word-break:break-word}
+#sheet th{font-size:7pt;letter-spacing:.05em;text-transform:uppercase;text-align:left;background:#ececec}
+#sheet td.day{vertical-align:middle;text-align:center;font-weight:600;white-space:nowrap;background:#fafafa}
+#sheet td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sheet td.time{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sheet tbody.dayblock{break-inside:avoid;page-break-inside:avoid}
+#sheet tbody.dayblock td{border-top-width:1.3pt}
+#sheet tfoot td{border-top:1.3pt solid #000;font-weight:700;background:#f2f2f2}
+#sheet.dense table{font-size:7.4pt}
+#sheet.dense th,#sheet.dense td{padding:.8mm 1mm}
+#sheet.xdense table{font-size:6.7pt}
+#sheet.xdense th,#sheet.xdense td{padding:.6mm .9mm}
+#sheet .sign{margin-top:10mm;display:flex;font-size:8pt}
+#sheet .sign div{border-top:.7pt solid #000;padding-top:1.2mm;width:62mm;text-align:center}
+
+/* ---------- Arbeitsscheine (Druck) ---------- */
+#scheine{display:none}
+@media print{
+  #scheine{display:block !important;font-family:var(--body);color:#000}
+  body.pOnlySheet #scheine{display:none !important}
+  body.pOnlyScheine #sheet{display:none !important}
+  /* Werbebanner des Hosters beim Drucken ausblenden */
+  body > div[style*="position: fixed"],
+  body > div[style*="height: 55px"],
+  body > a[href*="tiiny.host"]{display:none !important}
+}
+.schein{page-break-after:always;break-after:page;break-inside:avoid;page-break-inside:avoid;
+        font-size:8.3pt;line-height:1.22}
+.schein:last-child{page-break-after:auto;break-after:auto}
+.schein i{font-style:italic}
+
+/* Kopf */
+.as-head{display:flex;align-items:flex-start;justify-content:center;position:relative;margin-bottom:1mm}
+.as-head .t{font-size:15pt;font-style:italic;font-weight:700;letter-spacing:.01em}
+.as-logo{position:absolute;right:0;top:0;display:flex;align-items:center;gap:1.6mm}
+.as-logo .cs{background:#4a4a4a;color:#fff;font-weight:700;font-size:12pt;letter-spacing:.04em;
+             padding:.6mm 1.8mm;border-radius:1mm}
+.as-logo .cl{font-weight:700;font-size:13pt;letter-spacing:.02em;line-height:1}
+.as-logo .sv{font-size:6pt;letter-spacing:.42em;margin-top:.4mm}
+.as-firm{font-size:7.4pt;font-style:italic;line-height:1.35}
+.as-datum{position:absolute;right:0;bottom:0;font-size:8.6pt}
+.as-firmrow{position:relative;padding-bottom:1.2mm;margin-bottom:1.5mm}
+
+/* Kästen */
+.as-box{border:.7pt solid #000;border-bottom:none}
+.as-row{display:flex;border-bottom:.7pt solid #000;min-height:6mm}
+.as-row .lab{width:32mm;flex:none;border-right:.7pt solid #000;padding:1.1mm 1.5mm;
+             font-style:italic;font-weight:700;text-decoration:underline}
+.as-row .con{flex:1;padding:1.1mm 2.2mm;display:flex;flex-direction:column;justify-content:center}
+.as-row.tall{min-height:12.5mm}
+.as-two{display:flex;gap:6mm;width:100%}
+.as-two > div{flex:1}
+
+.dot{border-bottom:.5pt dotted #000;min-height:3.7mm;max-width:62mm}
+.lin{border-bottom:.5pt solid #000;min-height:3.8mm}
+.dash{border:.5pt dashed #000;min-height:10mm}
+.cbx{display:inline-block;width:5.2mm;height:4.2mm;border:.7pt solid #000;
+     vertical-align:-1mm;margin:0 2.5mm;text-align:center;font-weight:700;line-height:4mm}
+
+/* Tabelle */
+.as-tab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.4pt}
+.as-tab th,.as-tab td{border:.7pt solid #000;padding:1mm 1.3mm;height:4.8mm}
+.as-tab th{font-size:8pt;font-style:italic;font-weight:700;text-align:center}
+.as-tab td.c{text-align:center;font-variant-numeric:tabular-nums}
+.as-tab td.r{text-align:right;font-variant-numeric:tabular-nums}
+.as-tab tfoot td{font-weight:700}
+
+/* Fuß */
+.as-foot{display:flex;align-items:center;gap:8mm;border:.7pt solid #000;border-top:none;
+         padding:1.6mm 2.5mm;font-style:italic;font-weight:700}
+.as-sign{border:.7pt solid #000;border-top:none;padding:1.8mm 2.5mm 7mm;
+         font-style:italic;font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <p class="brand">Stech<span>uhr</span></p>
+  <div class="today" id="headDate">Fr, 28. August 2026</div>
+</header>
+
+<nav>
+  <button data-tab="heute" class="on">Heute</button>
+  <button data-tab="nach">Nachtragen</button>
+  <button data-tab="monat">Monat</button>
+</nav>
+
+<main>
+
+<!-- ============ HEUTE ============ -->
+<section class="view on" id="v-heute">
+
+  <div class="clock" id="clock">
+    <div class="big" id="clockBig">0:00</div>
+    <div class="sub" id="clockSub">Nicht eingestempelt</div>
+    <div class="rounded" id="clockRounded">Bereich wählen und einstempeln</div>
+  </div>
+
+  <div class="card" id="startCard" style="display: block;">
+    <div class="eyebrow">Bereich</div>
+    <div class="chips" id="bereichChips">
+      <button class="chip on" data-b="Lager">Lager</button>
+      <button class="chip" data-b="Außenanlage">Außenanlage</button>
+      <button class="chip" data-b="Sonstiges">Sonstiges</button>
+      <button class="chip teich" data-b="Teich">Teich</button>
+    </div>
+    <div class="field">
+      <label for="note">Bemerkung</label>
+      <input type="text" id="note" placeholder="z. B. Flaschen gefüllt">
+    </div>
+    <button class="btn" id="btnStart">Einstempeln</button>
+  </div>
+
+  <div class="card" id="stopCard" style="display:none">
+    <div class="field">
+      <label for="noteRun">Bemerkung</label>
+      <input type="text" id="noteRun" placeholder="z. B. Rasen gemäht">
+    </div>
+    <button class="btn pause" id="btnPause">Pause starten</button>
+    <p class="pauseinfo" id="pauseInfo"></p>
+    <div class="spacer"></div>
+    <button class="btn stop" id="btnStop">Ausstempeln</button>
+    <div class="spacer"></div>
+    <button class="btn ghost small" id="btnCancel">Stempelung verwerfen</button>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Hund · Pauschale 1,5 Std</div>
+    <div class="dogrow">
+      <button class="dogbtn" id="dogM">Hund morgens<small>8:00 – 9:30</small></button>
+      <button class="dogbtn" id="dogA">Hund abends<small>18:00 – 19:30</small></button>
+    </div>
+  </div>
+
+  <div class="soll" id="sollWoche">
+    <div class="top">
+      <span class="lbl">Diese Woche · Soll 18 Std</span>
+      <span class="big" id="wOffen">18,00</span>
+    </div>
+    <div class="bar"><i id="wBar" style="width:0%"></i></div>
+    <div class="sub"><span id="wDone">erfasst 0,00 Std</span><span id="wMonat">Monat: noch 78,25 Std</span></div>
+  </div>
+
+  <h2>Heute erfasst</h2>
+  <div class="card flat"><div id="listHeute"><div class="empty">Heute noch nichts erfasst.</div></div></div>
+</section>
+
+<!-- ============ NACHTRAGEN ============ -->
+<section class="view" id="v-nach">
+  <h2 id="nachTitel">Zeit nachtragen</h2>
+  <p class="hint">Zeiten werden beim Speichern auf die nächste Viertelstunde gerundet.</p>
+
+  <div class="card">
+    <div class="field">
+      <label for="nDate">Datum</label>
+      <input type="date" id="nDate">
+    </div>
+
+    <div class="eyebrow">Art</div>
+    <div class="chips" id="nArt">
+      <button class="chip on" data-a="arbeit">Arbeit</button>
+      <button class="chip teich" data-a="teich">Teich</button>
+      <button class="chip" data-a="hund">Hund</button>
+    </div>
+
+    <div id="nArbeitFelder" style="display: block;">
+      <div class="eyebrow">Bereich</div>
+      <div class="chips" id="nBereich">
+        <button class="chip on" data-b="Lager">Lager</button>
+        <button class="chip" data-b="Außenanlage">Außenanlage</button>
+        <button class="chip" data-b="Sonstiges">Sonstiges</button>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field"><label for="nVon">Von</label><input type="time" id="nVon" step="60"></div>
+      <div class="field"><label for="nBis">Bis</label><input type="time" id="nBis" step="60"></div>
+    </div>
+
+    <div class="field" id="nPauseWrap" style="display: block;">
+      <label for="nPause">Pause</label>
+      <select id="nPause">
+        <option value="0">keine Pause</option>
+        <option value="15">15 Min · 0,25</option>
+        <option value="30">30 Min · 0,50</option>
+        <option value="45">45 Min · 0,75</option>
+        <option value="60">60 Min · 1,00</option>
+        <option value="90">90 Min · 1,50</option>
+      </select>
+    </div>
+
+    <div class="field" id="nNoteWrap" style="display: block;">
+      <label for="nNote">Bemerkung</label>
+      <input type="text" id="nNote" placeholder="z. B. Regale eingeräumt">
+    </div>
+
+    <button class="btn" id="btnSaveNach">Eintrag speichern</button>
+    <div id="cancelEditWrap" style="display:none">
+      <div class="spacer"></div>
+      <button class="btn ghost small" id="btnCancelEdit">Bearbeitung abbrechen</button>
+    </div>
+  </div>
+
+  <h2>Einträge an diesem Tag</h2>
+  <div class="card flat"><div id="listNach"><div class="empty">An diesem Tag ist nichts erfasst.</div></div></div>
+</section>
+
+<!-- ============ MONAT ============ -->
+<section class="view" id="v-monat">
+  <div class="field">
+    <label for="mSel">Monat</label>
+    <input type="month" id="mSel">
+  </div>
+
+  <div class="soll" id="sollMonat">
+    <div class="top">
+      <span class="lbl">Monat · Soll <span id="mSoll">78,25</span> Std</span>
+      <span class="big" id="mOffen">78,25</span>
+    </div>
+    <div class="bar"><i id="mBar" style="width:0%"></i></div>
+    <div class="sub"><span id="mDone">erfasst 0,00 Std</span><span id="mState">noch offen</span></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v" id="sArbeit">0,00</div><div class="l">Arbeit</div></div>
+    <div class="stat"><div class="v" id="sHund">0,00</div><div class="l">Hund</div></div>
+    <div class="stat"><div class="v" id="sTeich">0,00</div><div class="l">Teich</div></div>
+  </div>
+
+  <h2>Wochen · Soll 18 Std</h2>
+  <div class="card flat"><div id="listWeeks"><div class="week"><span class="kw"><strong>KW 31</strong><small>27.07. – 02.08.</small></span><span style="text-align:right"><strong>0,00</strong> Std<br><span class="minus">noch 18,00</span></span></div><div class="week"><span class="kw"><strong>KW 32</strong><small>03.08. – 09.08.</small></span><span style="text-align:right"><strong>0,00</strong> Std<br><span class="minus">noch 18,00</span></span></div><div class="week"><span class="kw"><strong>KW 33</strong><small>10.08. – 16.08.</small></span><span style="text-align:right"><strong>0,00</strong> Std<br><span class="minus">noch 18,00</span></span></div><div class="week"><span class="kw"><strong>KW 34</strong><small>17.08. – 23.08.</small></span><span style="text-align:right"><strong>0,00</strong> Std<br><span class="minus">noch 18,00</span></span></div><div class="week now"><span class="kw"><strong>KW 35</strong><small>24.08. – 30.08.</small></span><span style="text-align:right"><strong>0,00</strong> Std<br><span class="minus">noch 18,00</span></span></div><div class="week"><span class="kw"><strong>KW 36</strong><small>31.08. – 06.09.</small></span><span style="text-align:right"><strong>0,00</strong> Std<br><span class="minus">noch 18,00</span></span></div></div></div>
+  <p class="hint">Gezählt wird die ganze Kalenderwoche (Mo–So), auch wenn sie über den Monatswechsel geht. Deshalb passt die Summe der Wochen nicht immer exakt zum Monat.</p>
+
+  <h2>Alle Einträge</h2>
+  <div class="card flat"><div id="listMonat"><div class="empty">Für diesen Monat ist nichts erfasst.</div></div></div>
+
+  <button class="btn" id="btnPrint">Monatsbericht + Arbeitsscheine</button>
+  <div class="spacer"></div>
+  <button class="btn ghost small" id="btnPrintSheet">Nur Monatsbericht</button>
+  <div class="spacer"></div>
+  <button class="btn ghost small" id="btnPrintScheine">Nur Arbeitsscheine</button>
+  <div class="spacer"></div>
+  <p class="hint">Auf dem Monatsbericht stehen Arbeits- und Hundezeiten mit Pause. Ohne Pause steht ein Strich (–). Für jeden Arbeitstag kommt ein eigener Arbeitsschein dazu – Hunde- und Teichzeiten stehen dort nicht drauf.</p>
+
+  <div class="spacer"></div>
+  <button class="btn ghost small" id="btnExport">Daten sichern (Datei)</button>
+  <div class="spacer"></div>
+  <button class="btn ghost small" id="btnImport">Daten aus Datei laden</button>
+  <input type="file" id="fileIn" style="display:none">
+</section>
+
+</main>
+
+<!-- ============ DRUCKANSICHT ============ -->
+<div id="sheet">
+  <h1>Monatsbericht</h1>
+  <div class="meta">
+    <div><strong>Mitarbeiter:</strong> Alexander Hölzler</div>
+    <div><strong>Monat:</strong> <span id="pMonat"></span></div>
+  </div>
+  <table id="pTable">
+    <colgroup>
+      <col style="width:14mm"><col style="width:9mm"><col>
+      <col style="width:15mm"><col style="width:15mm"><col style="width:15mm"><col style="width:17mm">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Datum</th>
+        <th>Tag</th>
+        <th>Tätigkeit</th>
+        <th style="text-align:center">Beginn</th>
+        <th style="text-align:center">Ende</th>
+        <th style="text-align:right">Pause</th>
+        <th style="text-align:right">Stunden</th>
+      </tr>
+    </thead>
+    <tbody id="pBody"></tbody>
+    <tfoot>
+      <tr>
+        <td colspan="5">Gesamt</td>
+        <td class="num" id="pPause"></td>
+        <td class="num" id="pSum"></td>
+      </tr>
+    </tfoot>
+  </table>
+  <div class="sign">
+    <div>Datum, Unterschrift Mitarbeiter</div>
+  </div>
+</div>
+
+<!-- ============ ARBEITSSCHEINE ============ -->
+<div id="scheine"></div>
+
+<script>
+/* =========================================================
+   Speicher
+   ========================================================= */
+const KEY = 'stechuhr_v3';
+let state = { entries: [], running: null };
+let mem = null; // Fallback, falls localStorage gesperrt ist
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw) state = JSON.parse(raw);
+  }catch(e){ if(mem) state = mem; }
+  if(!state.entries) state.entries = [];
+}
+function save(){
+  mem = state;
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* =========================================================
+   Zeit-Helfer
+   ========================================================= */
+const WT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const MN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+const pad = n => String(n).padStart(2,'0');
+const dateStr = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+function toMin(hhmm){ const [h,m] = hhmm.split(':').map(Number); return h*60+m; }
+function toHHMM(min){ min = ((min%1440)+1440)%1440; return pad(Math.floor(min/60))+':'+pad(min%60); }
+function roundQ(min){ return Math.round(min/15)*15; }           // kaufmännisch auf 15 Min
+/* ===== Soll-Zeiten ===== */
+const SOLL_WOCHE = 18*60;               // 18 Std pro Woche
+const SOLL_MONAT = roundQ(18*4.35*60);  // 18 × 4,35 Wochen, auf Viertelstunde = 78,25 Std
+
+/* Montag der Woche, in der dieses Datum liegt */
+function mondayOf(ds){
+  const d = new Date(ds+'T00:00');
+  d.setDate(d.getDate() - ((d.getDay()+6) % 7));
+  return dateStr(d);
+}
+function plusDays(ds, n){
+  const d = new Date(ds+'T00:00');
+  d.setDate(d.getDate()+n);
+  return dateStr(d);
+}
+/* Summe aller anrechenbaren Zeiten (Arbeit + Hund) in einem Zeitraum */
+function sumRange(from, to){
+  return state.entries
+    .filter(e => e.type !== 'teich' && e.date >= from && e.date <= to)
+    .reduce((a,e) => a + netDur(e), 0);
+}
+/* Fortschrittskarte füllen */
+function fillSoll(ids, done, soll){
+  const rest = soll - done;
+  const pct = Math.max(0, Math.min(100, Math.round(done/soll*100)));
+  const bar = document.getElementById(ids.bar);
+  bar.style.width = pct+'%';
+  bar.classList.toggle('done', rest <= 0);
+  document.getElementById(ids.offen).textContent =
+    rest > 0 ? hStr(rest) : '+'+hStr(-rest);
+  document.getElementById(ids.done).textContent = 'erfasst '+hStr(done)+' Std';
+  if(ids.state){
+    document.getElementById(ids.state).textContent =
+      rest > 0 ? 'noch offen' : 'Soll erreicht';
+  }
+  return rest;
+}
+
+function dur(e){ let d = toMin(e.end)-toMin(e.start); if(d<0) d+=1440; return d; }
+function pauseOf(e){ return Math.max(0, Number(e.pause) || 0); }          // Pause in Minuten
+function netDur(e){ return Math.max(0, dur(e) - pauseOf(e)); }            // Arbeitszeit ohne Pause
+function hStr(min){ return (min/60).toFixed(2).replace('.',','); }
+function hShort(min){ return Math.floor(min/60)+':'+pad(min%60); }
+function fmtDate(ds){ const d = new Date(ds+'T00:00'); return WT[d.getDay()]+', '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'; }
+function dayShort(ds){ return WT[new Date(ds+'T00:00').getDay()]; }
+function dateShort(ds){ const d = new Date(ds+'T00:00'); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'; }
+function dateLong(ds){ const d = new Date(ds+'T00:00'); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear(); }
+
+function isoWeek(ds){
+  const d = new Date(ds+'T00:00');
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1));
+  return { nr: Math.ceil((((t-y0)/86400000)+1)/7), year: t.getUTCFullYear() };
+}
+
+function label(e){
+  if(e.type === 'hund') return 'Hund';
+  if(e.type === 'teich') return 'Teich' + (e.note ? ' — '+e.note : '');
+  return e.bereich + (e.note ? ' — '+e.note : '');
+}
+// Tätigkeitsfeld auf dem Stundenzettel: bei Hund leer
+function sheetLabel(e){
+  if(e.type === 'hund') return '';
+  return e.bereich + (e.note ? ' — '+e.note : '');
+}
+
+/* =========================================================
+   Ansichten wechseln
+   ========================================================= */
+document.querySelectorAll('nav button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.view').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('v-'+b.dataset.tab).classList.add('on');
+    window.scrollTo(0,0);
+    if(b.dataset.tab === 'monat') renderMonat();
+    if(b.dataset.tab === 'nach') renderNach();
+  };
+});
+
+function chipGroup(id, cb){
+  const box = document.getElementById(id);
+  box.querySelectorAll('.chip').forEach(c => {
+    c.onclick = () => {
+      box.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+      if(cb) cb(c);
+    };
+  });
+}
+const chipVal = (id, attr) => document.querySelector('#'+id+' .chip.on').dataset[attr];
+
+/* =========================================================
+   HEUTE
+   ========================================================= */
+chipGroup('bereichChips');
+
+document.getElementById('btnStart').onclick = () => {
+  const b = chipVal('bereichChips','b');
+  state.running = {
+    type: b === 'Teich' ? 'teich' : 'arbeit',
+    bereich: b === 'Teich' ? null : b,
+    note: document.getElementById('note').value.trim(),
+    startISO: new Date().toISOString(),
+    pauseMin: 0,
+    pauseStart: null
+  };
+  document.getElementById('noteRun').value = state.running.note;
+  save(); renderHeute();
+};
+
+/* laufende Pause (inkl. der gerade laufenden) in Minuten */
+function runPause(r){
+  let p = Number(r.pauseMin) || 0;
+  if(r.pauseStart) p += Math.max(0, Math.round((Date.now() - new Date(r.pauseStart)) / 60000));
+  return p;
+}
+
+document.getElementById('btnPause').onclick = () => {
+  const r = state.running;
+  if(!r) return;
+  if(r.pauseStart){
+    r.pauseMin = (Number(r.pauseMin) || 0) +
+                 Math.max(0, Math.round((Date.now() - new Date(r.pauseStart)) / 60000));
+    r.pauseStart = null;
+  }else{
+    r.pauseStart = new Date().toISOString();
+  }
+  save(); renderHeute();
+};
+
+document.getElementById('btnStop').onclick = () => {
+  const r = state.running;
+  if(!r) return;
+  const s = new Date(r.startISO), e = new Date();
+  const sm = roundQ(s.getHours()*60 + s.getMinutes());
+  const em = roundQ(e.getHours()*60 + e.getMinutes());
+  if(em === sm){
+    if(!confirm('Gerundet ergibt das 0 Minuten. Trotzdem speichern?')) return;
+  }
+  let brutto = em - sm; if(brutto < 0) brutto += 1440;
+  let p = roundQ(runPause(r));
+  if(p >= brutto){
+    alert('Die Pause ist so lang wie die Arbeitszeit oder länger. Bitte im Reiter "Nachtragen" korrigieren.');
+    p = 0;
+  }
+  state.entries.push({
+    id: Date.now(),
+    date: dateStr(s),
+    type: r.type,
+    bereich: r.bereich,
+    note: document.getElementById('noteRun').value.trim(),
+    start: toHHMM(sm),
+    end: toHHMM(em),
+    pause: p
+  });
+  state.running = null;
+  document.getElementById('note').value = '';
+  document.getElementById('noteRun').value = '';
+  save(); renderHeute();
+};
+
+document.getElementById('btnCancel').onclick = () => {
+  if(!confirm('Laufende Stempelung verwerfen?')) return;
+  state.running = null; save(); renderHeute();
+};
+
+function addDog(start){
+  const d = dateStr(new Date());
+  const sm = toMin(start);
+  if(state.entries.some(e => e.type === 'hund' && e.date === d && e.start === start)){
+    alert('Ist für heute schon eingetragen.'); return;
+  }
+  state.entries.push({ id: Date.now(), date: d, type: 'hund', bereich: null, note: '', start: start, end: toHHMM(sm+90), pause: 0 });
+  save(); renderHeute();
+}
+document.getElementById('dogM').onclick = () => addDog('08:00');
+document.getElementById('dogA').onclick = () => addDog('18:00');
+
+let tick = null;
+function renderHeute(){
+  const now = new Date();
+  document.getElementById('headDate').textContent =
+    WT[now.getDay()]+', '+now.getDate()+'. '+MN[now.getMonth()]+' '+now.getFullYear();
+
+  const clock = document.getElementById('clock');
+  const big = document.getElementById('clockBig');
+  const sub = document.getElementById('clockSub');
+  const rnd = document.getElementById('clockRounded');
+  const r = state.running;
+
+  document.getElementById('startCard').style.display = r ? 'none' : 'block';
+  document.getElementById('stopCard').style.display = r ? 'block' : 'none';
+
+  if(tick){ clearInterval(tick); tick = null; }
+
+  const pBtn = document.getElementById('btnPause');
+  const pInfo = document.getElementById('pauseInfo');
+
+  if(r){
+    clock.classList.add('running');
+    const s = new Date(r.startISO);
+    const sm = roundQ(s.getHours()*60 + s.getMinutes());
+
+    pBtn.classList.toggle('on', !!r.pauseStart);
+    pBtn.textContent = r.pauseStart ? 'Pause beenden' : 'Pause starten';
+
+    const update = () => {
+      const n = new Date();
+      let sec = Math.floor((n - s)/1000); if(sec < 0) sec = 0;
+      big.textContent = Math.floor(sec/3600)+':'+pad(Math.floor(sec/60)%60);
+      const em = roundQ(n.getHours()*60 + n.getMinutes());
+      let d = em - sm; if(d < 0) d += 1440;
+      const p = roundQ(runPause(r));
+      const netto = Math.max(0, d - p);
+      rnd.textContent = 'Abrechnung ab '+toHHMM(sm)+' · '+hStr(netto)+' Std'
+                        + (p ? ' (Pause '+hStr(p)+')' : '');
+      if(r.pauseStart){
+        pInfo.innerHTML = '<strong>Pause läuft</strong> · bisher '+runPause(r)+' Min';
+      }else if(r.pauseMin){
+        pInfo.textContent = 'Pause bisher: '+r.pauseMin+' Min (wird auf '+hStr(roundQ(r.pauseMin))+' Std gerundet)';
+      }else{
+        pInfo.textContent = '';
+      }
+    };
+    update(); tick = setInterval(update, 20000);
+    sub.textContent = (r.bereich || 'Teich') + ' · gestartet '
+      + pad(s.getHours())+':'+pad(s.getMinutes());
+  }else{
+    clock.classList.remove('running');
+    pInfo.textContent = '';
+    const today = dateStr(now);
+    const mins = state.entries.filter(e => e.date === today && e.type !== 'teich')
+                              .reduce((a,e) => a + netDur(e), 0);
+    big.textContent = hShort(mins);
+    sub.textContent = 'Nicht eingestempelt';
+    rnd.textContent = mins ? 'Heute '+hStr(mins)+' Std' : 'Bereich wählen und einstempeln';
+  }
+
+  const today = dateStr(now);
+  document.getElementById('dogM').classList.toggle('done',
+    state.entries.some(e => e.type === 'hund' && e.date === today && e.start === '08:00'));
+  document.getElementById('dogA').classList.toggle('done',
+    state.entries.some(e => e.type === 'hund' && e.date === today && e.start === '18:00'));
+
+  // Wochen- und Monatsstand
+  const mon = mondayOf(today), son = plusDays(mon, 6);
+  const wDone = sumRange(mon, son);
+  fillSoll({bar:'wBar', offen:'wOffen', done:'wDone'}, wDone, SOLL_WOCHE);
+
+  const mStart = today.slice(0,7)+'-01';
+  const mEnd = today.slice(0,7)+'-'+pad(new Date(now.getFullYear(), now.getMonth()+1, 0).getDate());
+  const mDone = sumRange(mStart, mEnd);
+  const mRest = SOLL_MONAT - mDone;
+  document.getElementById('wMonat').textContent =
+    mRest > 0 ? 'Monat: noch '+hStr(mRest)+' Std' : 'Monat: +'+hStr(-mRest)+' Std';
+
+  renderList('listHeute', state.entries.filter(e => e.date === today), 'Heute noch nichts erfasst.');
+}
+
+/* =========================================================
+   Listen
+   ========================================================= */
+function renderList(target, arr, emptyText, showDate){
+  const box = document.getElementById(target);
+  if(!arr.length){ box.innerHTML = '<div class="empty">'+emptyText+'</div>'; return; }
+  const sorted = arr.slice().sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
+  let html = '', lastDate = '';
+  sorted.forEach(e => {
+    if(showDate && e.date !== lastDate){
+      html += '<div class="daygroup">'+fmtDate(e.date)+'</div>';
+      lastDate = e.date;
+    }
+    html +=
+      '<div class="entry">'+
+        '<div class="bar '+e.type+'"></div>'+
+        '<div class="mid">'+
+          '<div class="t">'+e.start+' – '+e.end+
+            (pauseOf(e) ? ' <span style="font-weight:500;color:var(--amber)">· P '+hStr(pauseOf(e))+'</span>' : '')+
+          '</div>'+
+          '<div class="d">'+(label(e) || '—')+'</div>'+
+        '</div>'+
+        '<div class="h">'+hStr(netDur(e))+'</div>'+
+        '<div class="acts">'+
+          '<button class="iconbtn" data-edit="'+e.id+'">&#9998;</button>'+
+          '<button class="iconbtn" data-del="'+e.id+'">&#10005;</button>'+
+        '</div>'+
+      '</div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    if(!confirm('Eintrag löschen?')) return;
+    state.entries = state.entries.filter(x => x.id != b.dataset.del);
+    save(); renderHeute(); renderNach(); renderMonat();
+  });
+  box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => startEdit(b.dataset.edit));
+}
+
+/* =========================================================
+   NACHTRAGEN
+   ========================================================= */
+let editId = null;
+
+chipGroup('nArt', () => { toggleArtFelder(); renderNach(); });
+chipGroup('nBereich');
+
+function toggleArtFelder(){
+  const a = chipVal('nArt','a');
+  document.getElementById('nArbeitFelder').style.display = a === 'arbeit' ? 'block' : 'none';
+  document.getElementById('nPauseWrap').style.display = a === 'arbeit' ? 'block' : 'none';
+  if(a !== 'arbeit') document.getElementById('nPause').value = '0';
+  document.getElementById('nNoteWrap').style.display = a === 'hund' ? 'none' : 'block';
+  if(a === 'hund' && !editId){
+    document.getElementById('nVon').value = '08:00';
+    document.getElementById('nBis').value = '09:30';
+  }
+}
+
+document.getElementById('nDate').onchange = renderNach;
+
+document.getElementById('btnSaveNach').onclick = () => {
+  const d = document.getElementById('nDate').value;
+  const von = document.getElementById('nVon').value;
+  const bis = document.getElementById('nBis').value;
+  if(!d){ alert('Bitte ein Datum wählen.'); return; }
+  if(!von || !bis){ alert('Bitte Von- und Bis-Zeit eintragen.'); return; }
+
+  const art = chipVal('nArt','a');
+  const sm = roundQ(toMin(von)), em = roundQ(toMin(bis));
+  if(sm === em){ alert('Von und Bis sind nach dem Runden gleich.'); return; }
+
+  let brutto = em - sm; if(brutto < 0) brutto += 1440;
+  const pause = art === 'arbeit' ? Number(document.getElementById('nPause').value) : 0;
+  if(pause >= brutto){ alert('Die Pause ist so lang wie die Arbeitszeit oder länger.'); return; }
+
+  const obj = {
+    id: editId ? Number(editId) : Date.now(),
+    date: d,
+    type: art,
+    bereich: art === 'arbeit' ? chipVal('nBereich','b') : null,
+    note: art === 'hund' ? '' : document.getElementById('nNote').value.trim(),
+    start: toHHMM(sm),
+    end: toHHMM(em),
+    pause: pause
+  };
+
+  if(editId){
+    state.entries = state.entries.map(x => x.id == editId ? obj : x);
+    stopEdit();
+  }else{
+    state.entries.push(obj);
+    document.getElementById('nNote').value = '';
+  }
+  save(); renderNach(); renderHeute();
+};
+
+function startEdit(id){
+  const e = state.entries.find(x => x.id == id);
+  if(!e) return;
+  editId = id;
+
+  document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('on'));
+  document.querySelector('nav button[data-tab="nach"]').classList.add('on');
+  document.getElementById('v-nach').classList.add('on');
+  window.scrollTo(0,0);
+
+  document.getElementById('nDate').value = e.date;
+  document.querySelectorAll('#nArt .chip').forEach(c =>
+    c.classList.toggle('on', c.dataset.a === e.type));
+  toggleArtFelder();
+  if(e.bereich){
+    document.querySelectorAll('#nBereich .chip').forEach(c =>
+      c.classList.toggle('on', c.dataset.b === e.bereich));
+  }
+  document.getElementById('nVon').value = e.start;
+  document.getElementById('nBis').value = e.end;
+  document.getElementById('nNote').value = e.note || '';
+  const pSel = document.getElementById('nPause');
+  const pv = String(pauseOf(e));
+  if(!Array.from(pSel.options).some(o => o.value === pv)){
+    const o = document.createElement('option');
+    o.value = pv; o.textContent = pv+' Min · '+hStr(pauseOf(e));
+    pSel.appendChild(o);
+  }
+  pSel.value = pv;
+
+  document.getElementById('nachTitel').textContent = 'Eintrag bearbeiten';
+  document.getElementById('btnSaveNach').textContent = 'Änderung speichern';
+  document.getElementById('cancelEditWrap').style.display = 'block';
+  renderNach();
+}
+function stopEdit(){
+  editId = null;
+  document.getElementById('nachTitel').textContent = 'Zeit nachtragen';
+  document.getElementById('btnSaveNach').textContent = 'Eintrag speichern';
+  document.getElementById('cancelEditWrap').style.display = 'none';
+}
+document.getElementById('btnCancelEdit').onclick = () => { stopEdit(); renderNach(); };
+
+function renderNach(){
+  const d = document.getElementById('nDate').value;
+  renderList('listNach', d ? state.entries.filter(e => e.date === d) : [],
+    d ? 'An diesem Tag ist nichts erfasst.' : 'Datum wählen.');
+}
+
+/* =========================================================
+   MONAT
+   ========================================================= */
+document.getElementById('mSel').onchange = renderMonat;
+
+function monthEntries(){
+  const m = document.getElementById('mSel').value;
+  return state.entries.filter(e => e.date.slice(0,7) === m);
+}
+
+function renderMonat(){
+  const m = document.getElementById('mSel').value;
+  const list = monthEntries();
+  const sum = t => list.filter(e => e.type === t).reduce((a,e) => a + netDur(e), 0);
+  const arbeit = sum('arbeit'), hund = sum('hund'), teich = sum('teich');
+
+  document.getElementById('sArbeit').textContent = hStr(arbeit);
+  document.getElementById('sHund').textContent = hStr(hund);
+  document.getElementById('sTeich').textContent = hStr(teich);
+
+  // Wochen — volle Kalenderwochen (Mo–So), auch über den Monatswechsel
+  const y = Number(m.slice(0,4)), mo = Number(m.slice(5,7));
+  const lastDay = new Date(y, mo, 0).getDate();
+  const mondays = [];
+  for(let d = 1; d <= lastDay; d++){
+    const k = mondayOf(m+'-'+pad(d));
+    if(!mondays.includes(k)) mondays.push(k);
+  }
+  const heuteMo = mondayOf(dateStr(new Date()));
+
+  const wbox = document.getElementById('listWeeks');
+  const rows = mondays.map(mon => {
+    const son = plusDays(mon, 6);
+    const done = sumRange(mon, son);
+    const rest = SOLL_WOCHE - done;
+    const nr = isoWeek(mon).nr;
+    const span = mon.slice(8)+'.'+mon.slice(5,7)+'. – '+son.slice(8)+'.'+son.slice(5,7)+'.';
+    return '<div class="week'+(mon === heuteMo ? ' now' : '')+'">'+
+             '<span class="kw"><strong>KW '+nr+'</strong><small>'+span+'</small></span>'+
+             '<span style="text-align:right"><strong>'+hStr(done)+'</strong> Std<br>'+
+               (rest > 0
+                 ? '<span class="minus">noch '+hStr(rest)+'</span>'
+                 : '<span class="plus">+'+hStr(-rest)+' über Soll</span>')+
+             '</span></div>';
+  }).join('');
+  wbox.innerHTML = rows || '<div class="empty">Für diesen Monat ist nichts erfasst.</div>';
+
+  // Monats-Soll
+  const monatDone = arbeit + hund;
+  document.getElementById('mSoll').textContent = hStr(SOLL_MONAT);
+  fillSoll({bar:'mBar', offen:'mOffen', done:'mDone', state:'mState'}, monatDone, SOLL_MONAT);
+
+  renderList('listMonat', list, 'Für diesen Monat ist nichts erfasst.', true);
+}
+
+/* =========================================================
+   Drucken
+   ========================================================= */
+function buildBericht(m, list){
+  document.getElementById('pMonat').textContent = MN[Number(m.slice(5,7))-1]+' '+m.slice(0,4);
+
+  // Einträge nach Tagen gruppieren
+  const days = [];
+  list.forEach(e => {
+    const last = days[days.length-1];
+    if(last && last.date === e.date) last.items.push(e);
+    else days.push({ date: e.date, items: [e] });
+  });
+
+  const bodies = days.map(d => {
+    const n = d.items.length;
+    return '<tbody class="dayblock">' + d.items.map((e,i) =>
+      '<tr>'+
+        (i === 0
+          ? '<td class="day" rowspan="'+n+'">'+dateShort(e.date)+'</td>'+
+            '<td class="day" rowspan="'+n+'">'+dayShort(e.date)+'</td>'
+          : '')+
+        '<td>'+sheetLabel(e)+'</td>'+
+        '<td class="time">'+e.start+'</td>'+
+        '<td class="time">'+e.end+'</td>'+
+        '<td class="num">'+(pauseOf(e) ? hStr(pauseOf(e)) : '–')+'</td>'+
+        '<td class="num">'+hStr(netDur(e))+'</td>'+
+      '</tr>').join('') + '</tbody>';
+  }).join('');
+
+  const table = document.getElementById('pTable');
+  table.querySelectorAll('tbody').forEach(t => t.remove());
+  table.querySelector('tfoot').insertAdjacentHTML('beforebegin', bodies);
+
+  // Schrift so wählen, dass möglichst alles auf eine Seite passt
+  const sheet = document.getElementById('sheet');
+  sheet.classList.remove('dense','xdense');
+  if(list.length > 58) sheet.classList.add('xdense');
+  else if(list.length > 44) sheet.classList.add('dense');
+
+  const pTotal = list.reduce((a,e) => a + pauseOf(e), 0);
+  document.getElementById('pPause').textContent = pTotal ? hStr(pTotal) : '–';
+  document.getElementById('pSum').textContent =
+    hStr(list.reduce((a,e) => a + netDur(e), 0))+' Std';
+}
+
+/* Ein Arbeitsschein pro Arbeitstag – nur Zeiten der Art "Arbeit" */
+const SCHEIN_ZEILEN = 7;
+function buildScheine(m){
+  const arbeit = monthEntries().filter(e => e.type === 'arbeit')
+                   .sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
+  const days = [];
+  arbeit.forEach(e => {
+    const last = days[days.length-1];
+    if(last && last.date === e.date) last.items.push(e);
+    else days.push({ date: e.date, items: [e] });
+  });
+
+  document.getElementById('scheine').innerHTML = days.map(d => {
+    const rows = d.items.map((e,i) =>
+      '<tr>'+
+        '<td>'+(i === 0 ? 'Alex' : '')+'</td>'+
+        '<td class="c">'+e.start+'</td>'+
+        '<td class="c">'+e.end+'</td>'+
+        '<td class="r">'+(pauseOf(e) ? hStr(pauseOf(e)) : '–')+'</td>'+
+        '<td class="r">'+hStr(netDur(e))+'</td>'+
+        '<td>'+(e.bereich || '')+(e.note ? ' — '+e.note : '')+'</td>'+
+      '</tr>').join('');
+    const leer = '<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>'
+                 .repeat(Math.max(0, SCHEIN_ZEILEN - d.items.length));
+    const sum = d.items.reduce((a,e) => a + netDur(e), 0);
+
+    return '<div class="schein">'+
+
+      '<div class="as-head"><div class="t">Arbeitsschein</div>'+
+        '<div class="as-logo"><span class="cs">CS</span>'+
+          '<span><span class="cl">CLEAN</span><div class="sv">SERVICE</div></span></div></div>'+
+
+      '<div class="as-firmrow"><div class="as-firm">'+
+        'Clean Service GmbH, Industriestrasse 27, 63920 Großheubach<br>'+
+        'Tel.: 09371-65779 - Fax: 68405</div>'+
+        '<div class="as-datum">Datum: '+dateLong(d.date)+'</div></div>'+
+
+      '<div class="as-box">'+
+        '<div class="as-row tall"><div class="lab">Kundenanschrift:</div><div class="con">'+
+          '<div class="as-two"><div>'+
+            '<div class="dot">CS</div><div class="dot">Industriestr. 27</div><div class="dot">Großheubach</div>'+
+          '</div><div><div class="lin"></div></div></div></div></div>'+
+
+        '<div class="as-row"><div class="lab">Abrechnungsart:</div><div class="con">'+
+          '<div class="as-two"><div>pauschal <span class="cbx"></span> '+
+          'Stunde <span class="cbx">X</span></div>'+
+          '<div><div class="lin"></div><div class="lin"></div></div></div></div></div>'+
+
+        '<div class="as-row tall"><div class="lab">Art der Tätigkeit:</div><div class="con">'+
+          '<div class="lin">CS Außenanlage/Lager</div><div class="lin"></div><div class="lin"></div>'+
+        '</div></div>'+
+
+        '<div class="as-row tall"><div class="lab">Material:</div><div class="con">'+
+          '<div class="lin"></div><div class="lin"></div><div class="lin"></div></div></div>'+
+
+        '<div class="as-row tall"><div class="lab">Zu beachten !!! :</div><div class="con">'+
+          '<div class="dash"></div></div></div>'+
+      '</div>'+
+
+      '<table class="as-tab"><colgroup><col style="width:27mm"><col style="width:20mm">'+
+        '<col style="width:20mm"><col style="width:18mm"><col style="width:20mm"><col></colgroup>'+
+        '<thead><tr><th>Mitarbeiter</th><th>Beginn</th><th>Ende</th>'+
+        '<th>Pause</th><th>Stunden</th><th>interne Vermerke</th></tr></thead>'+
+        '<tbody>'+rows+leer+'</tbody>'+
+        '<tfoot><tr><td colspan="4">Gesamt</td><td class="r">'+hStr(sum)+'</td><td></td></tr></tfoot>'+
+      '</table>'+
+
+      '<div class="as-box" style="border-top:none">'+
+        '<div class="as-row tall"><div class="lab">Sonderleistungen:</div><div class="con">'+
+          '<div class="lin"></div><div class="lin"></div>'+
+          '<div class="lin"></div><div class="lin"></div></div></div></div>'+
+
+      '<div class="as-foot"><div>Auftrag fertiggestellt: <span class="cbx"></span></div>'+
+        '<div>Auftrag noch nicht fertig: <span class="cbx"></span></div></div>'+
+
+      '<div class="as-sign">Unterschrift des Kundens:</div>'+
+    '</div>';
+  }).join('');
+
+  return days.length;
+}
+
+function druck(modus){
+  const m = document.getElementById('mSel').value;
+  if(!m){ alert('Bitte einen Monat wählen.'); return; }
+  const list = monthEntries().filter(e => e.type !== 'teich')
+                 .sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
+
+  document.body.classList.remove('pOnlySheet','pOnlyScheine');
+
+  if(modus !== 'scheine'){
+    if(!list.length){ alert('Für diesen Monat gibt es nichts zu drucken.'); return; }
+    buildBericht(m, list);
+  }
+  const anzahl = (modus === 'bericht') ? 0 : buildScheine(m);
+  if(modus === 'scheine' && !anzahl){
+    alert('Für diesen Monat sind keine Arbeitszeiten erfasst.'); return;
+  }
+
+  if(modus === 'bericht'){ document.body.classList.add('pOnlySheet'); }
+  if(modus === 'scheine'){ document.body.classList.add('pOnlyScheine'); }
+
+  window.print();
+}
+
+document.getElementById('btnPrint').onclick        = () => druck('alle');
+document.getElementById('btnPrintSheet').onclick   = () => druck('bericht');
+document.getElementById('btnPrintScheine').onclick = () => druck('scheine');
+
+/* =========================================================
+   Sichern / Laden
+   ========================================================= */
+document.getElementById('btnExport').onclick = () => {
+  const blob = new Blob([JSON.stringify(state)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'stechuhr-'+dateStr(new Date())+'.json';
+  a.click();
+};
+document.getElementById('btnImport').onclick = () => document.getElementById('fileIn').click();
+document.getElementById('fileIn').onchange = ev => {
+  const f = ev.target.files[0];
+  ev.target.value = '';
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onerror = () => alert('Die Datei konnte nicht geöffnet werden.');
+  rd.onload = () => {
+    let d;
+    try{ d = JSON.parse(rd.result); }
+    catch(e){ alert('Das ist keine Sicherungsdatei der Stechuhr.\n\nGewählt: '+f.name); return; }
+    if(!d || !Array.isArray(d.entries)){
+      alert('In der Datei stehen keine Zeiten drin.\n\nGewählt: '+f.name); return;
+    }
+    if(!confirm(d.entries.length+' Einträge gefunden.\n\nJetzige Daten ersetzen?')) return;
+    state = d; save(); renderHeute(); renderNach(); renderMonat();
+    alert('Fertig – '+d.entries.length+' Einträge geladen.');
+  };
+  rd.readAsText(f);
+};
+
+/* =========================================================
+   Start
+   ========================================================= */
+load();
+const now = new Date();
+document.getElementById('nDate').value = dateStr(now);
+document.getElementById('mSel').value = now.getFullYear()+'-'+pad(now.getMonth()+1);
+toggleArtFelder();
+renderHeute();
+renderNach();
+renderMonat();
+document.addEventListener('visibilitychange', () => { if(!document.hidden) renderHeute(); });
+</script>
+
+</body></html>

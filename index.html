@@ -1125,11 +1125,20 @@ function buildScheine(m){
         '<td class="c">'+e.end+'</td>'+
         '<td class="r">'+(pauseOf(e) ? hStr(pauseOf(e)) : '–')+'</td>'+
         '<td class="r">'+hStr(netDur(e))+'</td>'+
-        '<td>'+(e.bereich || '')+(e.note ? ' — '+e.note : '')+'</td>'+
+        '<td></td>'+
       '</tr>').join('');
     const leer = '<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>'
                  .repeat(Math.max(0, SCHEIN_ZEILEN - d.items.length));
     const sum = d.items.reduce((a,e) => a + netDur(e), 0);
+
+    // Bereich + Bemerkung wandern nach oben in "Art der Tätigkeit"
+    const taet = [];
+    d.items.forEach(e => {
+      const t = (e.bereich || '') + (e.note ? ' — ' + e.note : '');
+      if(t && taet.indexOf(t) === -1) taet.push(t);
+    });
+    let taetHtml = taet.map(t => '<div class="lin">'+t+'</div>').join('');
+    for(let i = taet.length; i < 3; i++) taetHtml += '<div class="lin"></div>';
 
     return '<div class="schein">'+
 
@@ -1154,7 +1163,7 @@ function buildScheine(m){
           '<div><div class="lin"></div><div class="lin"></div></div></div></div></div>'+
 
         '<div class="as-row tall"><div class="lab">Art der Tätigkeit:</div><div class="con">'+
-          '<div class="lin">CS Außenanlage/Lager</div><div class="lin"></div><div class="lin"></div>'+
+          taetHtml+
         '</div></div>'+
 
         '<div class="as-row tall"><div class="lab">Material:</div><div class="con">'+

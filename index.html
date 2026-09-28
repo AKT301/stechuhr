@@ -19,6 +19,7 @@
   --amber:#c4771f;
   --amber-lite:#fbf0dd;
   --red:#9c3b2e;
+  --leaf:#4c7a3f;
   --rad:14px;
   --display:"Barlow Condensed",Impact,sans-serif;
   --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -156,6 +157,7 @@ h2{
 }
 .chip.on{background:var(--water);border-color:var(--water);color:#fff}
 .chip.teich.on{background:var(--ink-2);border-color:var(--ink-2)}
+.chip.urlaub.on{background:var(--leaf);border-color:var(--leaf)}
 
 label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 5px}
 input[type=text],input[type=time],input[type=date],select,textarea{
@@ -214,6 +216,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--water);outline-o
 .entry .bar{width:4px;align-self:stretch;border-radius:2px;background:var(--water);flex:none}
 .entry .bar.teich{background:var(--ink-2)}
 .entry .bar.hund{background:var(--amber)}
+.entry .bar.urlaub{background:var(--leaf)}
 .entry .mid{flex:1;min-width:0}
 .entry .t{font-weight:600;font-variant-numeric:tabular-nums}
 .entry .d{font-size:13px;color:var(--muted);word-break:break-word}
@@ -433,6 +436,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--water);outline-o
       <button class="chip on" data-a="arbeit">Arbeit</button>
       <button class="chip teich" data-a="teich">Teich</button>
       <button class="chip" data-a="hund">Hund</button>
+      <button class="chip urlaub" data-a="urlaub">Urlaub</button>
+    </div>
+
+    <div class="field" id="nUrlaubWrap" style="display:none">
+      <label for="nUrlaubBis">Letzter Urlaubstag</label>
+      <input type="date" id="nUrlaubBis">
+      <p class="hint" style="margin:6px 0 0">Gezählt werden nur Montag bis Samstag im gewählten Zeitraum.</p>
     </div>
 
     <div id="nArbeitFelder" style="display: block;">
@@ -444,7 +454,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--water);outline-o
       </div>
     </div>
 
-    <div class="row2">
+    <div class="row2" id="nZeitRow">
       <div class="field"><label for="nVon">Von</label><input type="time" id="nVon" step="60"></div>
       <div class="field"><label for="nBis">Bis</label><input type="time" id="nBis" step="60"></div>
     </div>
@@ -635,7 +645,7 @@ function fillSoll(ids, done, soll){
 
 function dur(e){ let d = toMin(e.end)-toMin(e.start); if(d<0) d+=1440; return d; }
 function pauseOf(e){ return Math.max(0, Number(e.pause) || 0); }          // Pause in Minuten
-function netDur(e){ return Math.max(0, dur(e) - pauseOf(e)); }            // Arbeitszeit ohne Pause
+function netDur(e){ if(e.type === 'urlaub') return 0; return Math.max(0, dur(e) - pauseOf(e)); }  // Arbeitszeit ohne Pause
 function hStr(min){ return (min/60).toFixed(2).replace('.',','); }
 function hShort(min){ return Math.floor(min/60)+':'+pad(min%60); }
 function fmtDate(ds){ const d = new Date(ds+'T00:00'); return WT[d.getDay()]+', '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'; }
@@ -653,12 +663,14 @@ function isoWeek(ds){
 }
 
 function label(e){
+  if(e.type === 'urlaub') return 'Urlaub';
   if(e.type === 'hund') return 'Hund';
   if(e.type === 'teich') return 'Teich' + (e.note ? ' — '+e.note : '');
   return e.bereich + (e.note ? ' — '+e.note : '');
 }
-// Tätigkeitsfeld auf dem Stundenzettel: bei Hund leer
+// Tätigkeitsfeld auf dem Stundenzettel: bei Hund leer, bei Urlaub "Urlaub"
 function sheetLabel(e){
+  if(e.type === 'urlaub') return 'Urlaub';
   if(e.type === 'hund') return '';
   return e.bereich + (e.note ? ' — '+e.note : '');
 }
@@ -875,12 +887,13 @@ function renderList(target, arr, emptyText, showDate){
       '<div class="entry">'+
         '<div class="bar '+e.type+'"></div>'+
         '<div class="mid">'+
-          '<div class="t">'+e.start+' – '+e.end+
-            (pauseOf(e) ? ' <span style="font-weight:500;color:var(--amber)">· P '+hStr(pauseOf(e))+'</span>' : '')+
+          '<div class="t">'+(e.type === 'urlaub' ? 'Ganztägig' :
+            e.start+' – '+e.end+
+            (pauseOf(e) ? ' <span style="font-weight:500;color:var(--amber)">· P '+hStr(pauseOf(e))+'</span>' : ''))+
           '</div>'+
           '<div class="d">'+(label(e) || '—')+'</div>'+
         '</div>'+
-        '<div class="h">'+hStr(netDur(e))+'</div>'+
+        '<div class="h">'+(e.type === 'urlaub' ? '–' : hStr(netDur(e)))+'</div>'+
         '<div class="acts">'+
           '<button class="iconbtn" data-edit="'+e.id+'">&#9998;</button>'+
           '<button class="iconbtn" data-del="'+e.id+'">&#10005;</button>'+
@@ -909,7 +922,9 @@ function toggleArtFelder(){
   document.getElementById('nArbeitFelder').style.display = a === 'arbeit' ? 'block' : 'none';
   document.getElementById('nPauseWrap').style.display = a === 'arbeit' ? 'block' : 'none';
   if(a !== 'arbeit') document.getElementById('nPause').value = '0';
-  document.getElementById('nNoteWrap').style.display = a === 'hund' ? 'none' : 'block';
+  document.getElementById('nNoteWrap').style.display = (a === 'hund' || a === 'urlaub') ? 'none' : 'block';
+  document.getElementById('nZeitRow').style.display = a === 'urlaub' ? 'none' : 'grid';
+  document.getElementById('nUrlaubWrap').style.display = (a === 'urlaub' && !editId) ? 'block' : 'none';
   if(a === 'hund' && !editId){
     document.getElementById('nVon').value = '08:00';
     document.getElementById('nBis').value = '09:30';
@@ -920,12 +935,38 @@ document.getElementById('nDate').onchange = renderNach;
 
 document.getElementById('btnSaveNach').onclick = () => {
   const d = document.getElementById('nDate').value;
+  const art = chipVal('nArt','a');
+
+  if(art === 'urlaub'){
+    if(!d){ alert('Bitte ein Datum wählen.'); return; }
+
+    if(editId){
+      state.entries = state.entries.map(x => x.id == editId
+        ? { id: x.id, date: d, type: 'urlaub', bereich: null, note: '', start: '', end: '', pause: 0 }
+        : x);
+      stopEdit();
+    }else{
+      const bisD = document.getElementById('nUrlaubBis').value || d;
+      if(bisD < d){ alert('Der letzte Urlaubstag liegt vor dem ersten.'); return; }
+      let count = 0, dd = d;
+      while(dd <= bisD){
+        if(new Date(dd+'T00:00').getDay() !== 0){   // Sonntag zählt nicht
+          state.entries.push({ id: Date.now()+count, date: dd, type: 'urlaub', bereich: null, note: '', start: '', end: '', pause: 0 });
+          count++;
+        }
+        dd = plusDays(dd, 1);
+      }
+      if(!count){ alert('Im gewählten Zeitraum liegt kein Urlaubstag (Mo–Sa).'); return; }
+      document.getElementById('nUrlaubBis').value = '';
+    }
+    save(); renderNach(); renderHeute(); renderMonat();
+    return;
+  }
+
   const von = document.getElementById('nVon').value;
   const bis = document.getElementById('nBis').value;
-  if(!d){ alert('Bitte ein Datum wählen.'); return; }
   if(!von || !bis){ alert('Bitte Von- und Bis-Zeit eintragen.'); return; }
 
-  const art = chipVal('nArt','a');
   const sm = roundQ(toMin(von)), em = roundQ(toMin(bis));
   if(sm === em){ alert('Von und Bis sind nach dem Runden gleich.'); return; }
 
@@ -1082,10 +1123,10 @@ function buildBericht(m, list){
             '<td class="day" rowspan="'+n+'">'+dayShort(e.date)+'</td>'
           : '')+
         '<td>'+sheetLabel(e)+'</td>'+
-        '<td class="time">'+e.start+'</td>'+
-        '<td class="time">'+e.end+'</td>'+
-        '<td class="num">'+(pauseOf(e) ? hStr(pauseOf(e)) : '–')+'</td>'+
-        '<td class="num">'+hStr(netDur(e))+'</td>'+
+        '<td class="time">'+(e.type === 'urlaub' ? '' : e.start)+'</td>'+
+        '<td class="time">'+(e.type === 'urlaub' ? '' : e.end)+'</td>'+
+        '<td class="num">'+(e.type === 'urlaub' ? '–' : (pauseOf(e) ? hStr(pauseOf(e)) : '–'))+'</td>'+
+        '<td class="num">'+(e.type === 'urlaub' ? '–' : hStr(netDur(e)))+'</td>'+
       '</tr>').join('') + '</tbody>';
   }).join('');
 

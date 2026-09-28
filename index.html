@@ -409,7 +409,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--water);outline-o
 
   <div class="soll" id="sollWoche">
     <div class="top">
-      <span class="lbl">Diese Woche · Soll 18 Std</span>
+      <span class="lbl" id="wSollLbl">Diese Woche · Soll 18 Std</span>
       <span class="big" id="wOffen">18,00</span>
     </div>
     <div class="bar"><i id="wBar" style="width:0%"></i></div>
@@ -522,6 +522,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--water);outline-o
   <div class="spacer"></div>
   <button class="btn ghost small" id="btnPrintScheine">Nur Arbeitsscheine</button>
   <div class="spacer"></div>
+  <button class="btn ghost small" id="btnPrintSoll">Monatsbericht Soll (18 Std/Woche)</button>
+  <div class="spacer"></div>
   <p class="hint">Auf dem Monatsbericht stehen Arbeits- und Hundezeiten mit Pause. Ohne Pause steht ein Strich (–). Für jeden Arbeitstag kommt ein eigener Arbeitsschein dazu – Hunde- und Teichzeiten stehen dort nicht drauf.</p>
 
   <div class="spacer"></div>
@@ -608,6 +610,23 @@ function roundQ(min){ return Math.round(min/15)*15; }           // kaufmännisch
 /* ===== Soll-Zeiten ===== */
 const SOLL_WOCHE = 18*60;               // 18 Std pro Woche
 const SOLL_MONAT = roundQ(18*4.35*60);  // 18 × 4,35 Wochen, auf Viertelstunde = 78,25 Std
+/* Tages-Soll nach Wochentag (So, Mo, Di, Mi, Do, Fr, Sa) — Mo/Di/Mi 5 Std, Sa 3 Std */
+const SOLL_TAG = [0, 300, 300, 300, 0, 0, 180];
+function sollOfDay(ds){ return SOLL_TAG[new Date(ds+'T00:00').getDay()]; }
+/* Soll-Minuten, die im Zeitraum wegen Urlaub entfallen */
+function urlaubSoll(from, to){
+  const seen = new Set();
+  let s = 0;
+  state.entries.forEach(e => {
+    if(e.type !== 'urlaub' || e.date < from || e.date > to) return;
+    if(seen.has(e.date)) return;
+    seen.add(e.date);
+    s += sollOfDay(e.date);
+  });
+  return s;
+}
+function sollWoche(mon){ return Math.max(0, SOLL_WOCHE - urlaubSoll(mon, plusDays(mon, 6))); }
+function sollMonat(from, to){ return Math.max(0, SOLL_MONAT - urlaubSoll(from, to)); }
 
 /* Montag der Woche, in der dieses Datum liegt */
 function mondayOf(ds){
@@ -858,12 +877,15 @@ function renderHeute(){
   // Wochen- und Monatsstand
   const mon = mondayOf(today), son = plusDays(mon, 6);
   const wDone = sumRange(mon, son);
-  fillSoll({bar:'wBar', offen:'wOffen', done:'wDone'}, wDone, SOLL_WOCHE);
+  const wSoll = sollWoche(mon);
+  document.getElementById('wSollLbl').textContent =
+    'Diese Woche · Soll '+hStr(wSoll)+' Std'+(wSoll < SOLL_WOCHE ? ' (Urlaub)' : '');
+  fillSoll({bar:'wBar', offen:'wOffen', done:'wDone'}, wDone, wSoll);
 
   const mStart = today.slice(0,7)+'-01';
   const mEnd = today.slice(0,7)+'-'+pad(new Date(now.getFullYear(), now.getMonth()+1, 0).getDate());
   const mDone = sumRange(mStart, mEnd);
-  const mRest = SOLL_MONAT - mDone;
+  const mRest = sollMonat(mStart, mEnd) - mDone;
   document.getElementById('wMonat').textContent =
     mRest > 0 ? 'Monat: noch '+hStr(mRest)+' Std' : 'Monat: +'+hStr(-mRest)+' Std';
 
@@ -1079,9 +1101,11 @@ function renderMonat(){
   const rows = mondays.map(mon => {
     const son = plusDays(mon, 6);
     const done = sumRange(mon, son);
-    const rest = SOLL_WOCHE - done;
+    const wSoll = sollWoche(mon);
+    const rest = wSoll - done;
     const nr = isoWeek(mon).nr;
-    const span = mon.slice(8)+'.'+mon.slice(5,7)+'. – '+son.slice(8)+'.'+son.slice(5,7)+'.';
+    const span = mon.slice(8)+'.'+mon.slice(5,7)+'. – '+son.slice(8)+'.'+son.slice(5,7)+'.'+
+                 (wSoll < SOLL_WOCHE ? ' · Soll '+hStr(wSoll)+' (Urlaub)' : '');
     return '<div class="week'+(mon === heuteMo ? ' now' : '')+'">'+
              '<span class="kw"><strong>KW '+nr+'</strong><small>'+span+'</small></span>'+
              '<span style="text-align:right"><strong>'+hStr(done)+'</strong> Std<br>'+
@@ -1094,8 +1118,9 @@ function renderMonat(){
 
   // Monats-Soll
   const monatDone = arbeit + hund;
-  document.getElementById('mSoll').textContent = hStr(SOLL_MONAT);
-  fillSoll({bar:'mBar', offen:'mOffen', done:'mDone', state:'mState'}, monatDone, SOLL_MONAT);
+  const mSollNetto = sollMonat(m+'-01', m+'-'+pad(lastDay));
+  document.getElementById('mSoll').textContent = hStr(mSollNetto);
+  fillSoll({bar:'mBar', offen:'mOffen', done:'mDone', state:'mState'}, monatDone, mSollNetto);
 
   renderList('listMonat', list, 'Für diesen Monat ist nichts erfasst.', true);
 }
@@ -1237,11 +1262,31 @@ function buildScheine(m){
   return days.length;
 }
 
+/* Soll-Bericht: Regelarbeitszeit Mo–Mi 08:00–13:00, Sa 08:00–11:00 = 18 Std/Woche.
+   Urlaubstage werden als Urlaub ausgewiesen. */
+function sollList(m){
+  const lastDay = new Date(Number(m.slice(0,4)), Number(m.slice(5,7)), 0).getDate();
+  const out = [];
+  for(let d = 1; d <= lastDay; d++){
+    const ds = m+'-'+pad(d);
+    if(!sollOfDay(ds)) continue;
+    if(state.entries.some(e => e.type === 'urlaub' && e.date === ds)){
+      out.push({ type:'urlaub', date:ds, start:'', end:'', pause:0 });
+      continue;
+    }
+    const sa = new Date(ds+'T00:00').getDay() === 6;
+    out.push({ type:'arbeit', date:ds, bereich:'', start:'08:00', end: sa ? '11:00' : '13:00', pause:0 });
+  }
+  return out;
+}
+
 function druck(modus){
   const m = document.getElementById('mSel').value;
   if(!m){ alert('Bitte einen Monat wählen.'); return; }
-  const list = monthEntries().filter(e => e.type !== 'teich')
-                 .sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
+  const list = (modus === 'soll')
+    ? sollList(m)
+    : monthEntries().filter(e => e.type !== 'teich')
+        .sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
 
   document.body.classList.remove('pOnlySheet','pOnlyScheine');
 
@@ -1249,12 +1294,12 @@ function druck(modus){
     if(!list.length){ alert('Für diesen Monat gibt es nichts zu drucken.'); return; }
     buildBericht(m, list);
   }
-  const anzahl = (modus === 'bericht') ? 0 : buildScheine(m);
+  const anzahl = (modus === 'bericht' || modus === 'soll') ? 0 : buildScheine(m);
   if(modus === 'scheine' && !anzahl){
     alert('Für diesen Monat sind keine Arbeitszeiten erfasst.'); return;
   }
 
-  if(modus === 'bericht'){ document.body.classList.add('pOnlySheet'); }
+  if(modus === 'bericht' || modus === 'soll'){ document.body.classList.add('pOnlySheet'); }
   if(modus === 'scheine'){ document.body.classList.add('pOnlyScheine'); }
 
   window.print();
@@ -1263,6 +1308,7 @@ function druck(modus){
 document.getElementById('btnPrint').onclick        = () => druck('alle');
 document.getElementById('btnPrintSheet').onclick   = () => druck('bericht');
 document.getElementById('btnPrintScheine').onclick = () => druck('scheine');
+document.getElementById('btnPrintSoll').onclick    = () => druck('soll');
 
 /* =========================================================
    Sichern / Laden
